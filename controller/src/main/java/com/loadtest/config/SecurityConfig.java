@@ -33,7 +33,7 @@ public class SecurityConfig {
                 session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/v3/api-docs/**", "/swagger-ui/**", "/ws/**").permitAll()
+                .requestMatchers("/auth/**", "/api/v1/auth/**", "/v3/api-docs/**", "/swagger-ui/**", "/ws/**", "/ws-raw/**").permitAll()
                 .anyRequest().authenticated()
             )
             .addFilterBefore(

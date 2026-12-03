@@ -155,3 +155,26 @@ Per the benchmark rules (*"Fix only measurement bugs; list product bugs separate
 10. **Admission `RequireApproval` rule unused (`admission/policy/rules.go:5-12`, `grpc/server.go:48-51`):** `RequireApproval` is defined but never passed to `policy.NewEngine(...)`.
 11. **Scenario completion marks status `CANCELLED` (`LoadTestOrchestrationService.java:118`, `SchedulerService.java:37`):** `scheduleStop` calls `stopScenario` when `durationSeconds` elapses, setting `status = CANCELLED` instead of `COMPLETED`.
 12. **Outdated helper scripts (`scripts/test-platform.sh`, `scripts/quick-load-test.sh`):** Use `X-User-Id` header instead of JWT Bearer auth and expect different response schemas for `/workers/status` and `/scenarios/{id}/start`.
+13. **Auth endpoint blocked by Spring Security (`SecurityConfig.java:36` vs `AuthController.java:13`):** `AuthController` is mapped to `/api/v1/auth`, whereas `SecurityConfig` only permitted `/auth/**` (blocking `/api/v1/auth/login` with 403).
+14. **Invalid Base64 JWT secret (`application.yml:79` vs `JwtTokenProvider.java:28`):** `security.jwt.secret` was `loadtest_super_secret_key_2025`, which contains underscores (`_`) and is under 32 bytes; `jjwt 0.11.5` expects a Base64-encoded >=256-bit key, causing `/api/v1/auth/login` to throw `500 Illegal base64 character: '_'`.
+15. **Broken Lua syntax in Go admission rate limiter (`admission/ratelimit/limiter.go:23,25`):** Used C-style `// denied` and `// allowed` comments inside the Redis Lua script instead of `--`, causing Redis to fail script compilation (`ERR Error compiling script: unexpected symbol near '/'`) on every `ValidateExecution` call.
+16. **Stale entity overwrite on scenario start (`ScenarioController.java:121-122`):** `ScenarioController.start` saved its pre-start `LoadTestScenario` instance over `LoadTestOrchestrationService.startScenario`'s update, wiping `lastExecutionId` and `running=true` in MongoDB so completion/stop lookups failed.
+
+---
+
+## Post-Audit Measurement & Minimal Boot/Wiring Fixes Applied Before Phase 1
+
+Per confirmation after the Phase 0 audit, the following **controller measurement fixes** and **minimal boot/wiring fixes** were applied while keeping non-measurement admission behavior (fixed-window counter, permanent idempotency key, process-local `Shedder`) untouched:
+
+- **Controller measurement aggregation (`MetricsAggregationService.java`, `Metric.java`, `MetricRepository.java`, `WorkerResult.java`, `ScenarioStats.java`, `controller/pom.xml`):**
+  - Added `org.hdrhistogram:HdrHistogram:2.2.2` to decode and exact-merge worker `histogramB64` (`V2Deflate`) snapshots in fixed memory, replacing the `O(totalRequests)` `List<Double>` allocation in `getAggregatedStats` and the mean-fallback percentiles in `getRealTimeStats`.
+  - Persisted `executionId` (indexed), `successCount`, `errorCount`, `statusCodeCounts`, `errorTypes`, `min/avg/p50/p90/p95/p99/p999/maxLatencyMs`, `actualRps`, and `histogramB64` on `Metric`, scoping queries to `lastExecutionId` so repeated scenario runs do not double-count.
+  - Fixed `avgRps` span (`(latest - earliest) + 1.0 s`) and populated `peakRps`.
+  - Fixed `SchedulerService.scheduleStop` -> `LoadTestOrchestrationService.completeScenario` so normal completion sets `COMPLETED` (after a 2 s drain) instead of `CANCELLED`, and made `RedisQueueService.pollResults` null-safe.
+- **Minimal boot/wiring fixes:**
+  - Added `WebSocketConfig.java` (`@EnableWebSocketMessageBroker`, `/ws` SockJS + `/ws-raw`).
+  - Added `/api/v1/auth/**` and `/ws-raw/**` to `SecurityConfig.java` `permitAll()`.
+  - Updated `AdmissionClient.java` to attach `authorization: Bearer <token>` gRPC metadata and `orgId`.
+  - Aligned `WorkerTask`, `WorkerResult`, `WorkerHeartbeat`, `WorkerStatus`, and `ProfileType` JSON casing (`camelCase`, `UPPERCASE` status, `RAMP`/`RAMP_UP` alias) in `worker/src/models.rs`, updated `worker/src/worker.rs` to report `requestsProcessed` in heartbeats, and split `LoadProfile` RPS across workers in `WorkerTask.fromScenario`.
+  - Fixed Docker build/startup blockers discovered on boot: removed missing `LogstashEncoder` appender from `controller/src/main/resources/logback-spring.xml`, fixed `AuditLoggingAspect.logAround` returning `void` (`null`) instead of `Object` across every `@Service`/`@Repository`/`@RestController` bean, replaced invalid-Base64 `security.jwt.secret` in `application.yml`, fixed Lua comment syntax (`//` -> `--`) in `admission/ratelimit/limiter.go` (preserving its fixed-window logic), switched `controller/Dockerfile` runtime image to multi-arch `eclipse-temurin:17-jre` (ARM64 support), updated `admission/Dockerfile` builder to `golang:1.22-alpine` (`go.mod` requires 1.22), and removed `Cargo.lock` from `worker/.dockerignore`.
+

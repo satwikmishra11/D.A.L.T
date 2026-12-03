@@ -20,9 +20,9 @@ if current == 1 then
 end
 
 if current > limit then
-    return 0 // denied
+    return 0 -- denied
 else
-    return 1 // allowed
+    return 1 -- allowed
 end
 `)
 

@@ -118,8 +118,6 @@ public class ScenarioController {
         }
 
         String executionId = orchestrationService.startScenario(id);
-        scenario.setStatus(ScenarioStatus.RUNNING);
-        scenarioRepository.save(scenario);
 
         return ResponseEntity.ok(new StartResponse(executionId));
     }

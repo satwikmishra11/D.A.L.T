@@ -6,13 +6,15 @@ services:
     image: mongo:7.0
     container_name: loadtest-mongodb
     ports:
-      - "27017:27017"
+      - "${MONGO_HOST_PORT:-27017}:27017"
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: password
       MONGO_INITDB_DATABASE: loadtest
     volumes:
       - mongodb_data:/data/db
+    cpuset: "${MONGO_CPUSET:-6}"
+    mem_limit: 1024m
     networks:
       - loadtest-network
 
@@ -25,6 +27,8 @@ services:
     command: redis-server --appendonly yes
     volumes:
       - redis_data:/data
+    cpuset: "${REDIS_CPUSET:-3}"
+    mem_limit: 512m
     networks:
       - loadtest-network
 
@@ -38,13 +42,20 @@ services:
       - "8080:8080"
     environment:
       SPRING_DATA_MONGODB_URI: mongodb://admin:password@mongodb:27017/loadtest?authSource=admin
-      SPRING_REDIS_HOST: redis
-      SPRING_REDIS_PORT: 6379
-      SUPABASE_URL: ${SUPABASE_URL}
-      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      LOADTEST_ADMISSION_HOST: admission
+      LOADTEST_ADMISSION_PORT: 9090
+      LOADTEST_ADMISSION_AUTH_TOKEN: ${ADMISSION_AUTH_TOKEN:-default-dev-secret-change-me}
+      JAVA_TOOL_OPTIONS: "-Xmx1024m"
+      SUPABASE_URL: ${SUPABASE_URL:-https://your-project.supabase.co}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-your-jwt-secret}
     depends_on:
       - mongodb
       - redis
+      - admission
+    cpuset: "${CONTROLLER_CPUSET:-4-5}"
+    mem_limit: 1536m
     networks:
       - loadtest-network
     restart: unless-stopped
@@ -55,11 +66,15 @@ services:
       context: ./worker
       dockerfile: Dockerfile
     environment:
-      REDIS_URL: redis://redis:6379
+      APP__REDIS__URL: redis://redis:6379
+      APP__LOGGING__LEVEL: info
       RUST_LOG: info
     depends_on:
       - redis
       - controller
+    cpuset: "${WORKER_CPUSET:-8-11}"
+    cpus: "${WORKER_CPUS:-1.0}"
+    mem_limit: 512m
     networks:
       - loadtest-network
     restart: unless-stopped
@@ -76,6 +91,8 @@ services:
       - "3000:80"
     depends_on:
       - controller
+    cpuset: "${AUX_CPUSET:-6-7}"
+    mem_limit: 128m
     networks:
       - loadtest-network
 
@@ -90,10 +107,32 @@ services:
       - "9090:9090"
       - "9091:9091"
     environment:
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      REDIS_ADDR: redis:6379
+      TLS_ENABLED: "false"
+      MAX_INFLIGHT: ${ADMISSION_MAX_INFLIGHT:-500}
+      RATE_LIMIT: ${ADMISSION_RATE_LIMIT:-100}
+      AUTH_TOKEN_SECRET: ${ADMISSION_AUTH_TOKEN:-default-dev-secret-change-me}
     depends_on:
       - redis
+    cpuset: "${ADMISSION_CPUSET:-7}"
+    mem_limit: 256m
+    networks:
+      - loadtest-network
+
+  # Controlled HTTP Target for Reproducible Benchmarks
+  bench-target:
+    build:
+      context: ./bench/target
+      dockerfile: Dockerfile
+    container_name: loadtest-bench-target
+    ports:
+      - "8090:8090"
+    environment:
+      PORT: "8090"
+      FIXED_LATENCY_MS: "${TARGET_LATENCY_MS:-0}"
+      ERROR_RATE: "${TARGET_ERROR_RATE:-0}"
+    cpuset: "${TARGET_CPUSET:-0-2}"
+    mem_limit: 512m
     networks:
       - loadtest-network
 

@@ -76,6 +76,7 @@ public class LoadTestOrchestrationService {
         scenario.setLastExecutionId(executionId);
         scenario.setLastExecutedAt(Instant.now());
         scenario.setStartedAt(Instant.now());
+        scenario.setStatus(ScenarioStatus.RUNNING);
         scenario.setRunning(true);
         scenarioRepository.save(scenario);
         metricsAggregationService.registerExecution(scenarioId, executionId);

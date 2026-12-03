@@ -58,7 +58,7 @@ public class AuditLoggingAspect {
      * @throws Throwable throws IllegalArgumentException
      */
     @Around("applicationPackagePointcut() && springBeanPointcut()")
-    public void logAround(ProceedingJoinPoint joinPoint) throws Throwable {
+    public Object logAround(ProceedingJoinPoint joinPoint) throws Throwable {
         if (log.isDebugEnabled()) {
             log.debug("Enter: {}.{}() with argument[s] = {}", joinPoint.getSignature().getDeclaringTypeName(),
                     joinPoint.getSignature().getName(), Arrays.toString(joinPoint.getArgs()));
@@ -71,6 +71,7 @@ public class AuditLoggingAspect {
                 log.debug("Exit: {}.{}() with result = {} (Execution time: {} ms)", joinPoint.getSignature().getDeclaringTypeName(),
                         joinPoint.getSignature().getName(), result, end - start);
             }
+            return result;
         } catch (IllegalArgumentException e) {
             log.error("Illegal argument: {} in {}.{}()", Arrays.toString(joinPoint.getArgs()),
                     joinPoint.getSignature().getDeclaringTypeName(), joinPoint.getSignature().getName());
