@@ -366,6 +366,7 @@ public class MetricsAggregationService {
                 .statusCodeDistribution(statusDist)
                 .errorTypeDistribution(errorDist)
                 .lastUpdated(now)
+                .lastWorkerTimestamp(latest)
                 .build();
     }
 }

@@ -34,4 +34,5 @@ public class ScenarioStats {
     private double avgRps;
     private double peakRps;
     private Instant lastUpdated;
+    private Instant lastWorkerTimestamp;
 }
