@@ -1,6 +1,6 @@
 use anyhow::Result;
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use tokio::sync::Mutex as TokioMutex;
 use tokio::time::{sleep, Duration};
 use tracing::{info, warn, error, instrument};
@@ -24,6 +24,7 @@ pub struct WorkerService {
     http: HttpClient,
     system: System,
     state: Arc<TokioMutex<WorkerState>>,
+    requests_processed: Arc<AtomicU64>,
 }
 
 impl WorkerService {
@@ -42,6 +43,7 @@ impl WorkerService {
             http,
             system: System::new_all(),
             state,
+            requests_processed: Arc::new(AtomicU64::new(0)),
         })
     }
 
@@ -79,6 +81,7 @@ impl WorkerService {
         // We need a fresh system object or shared state for metrics if we want real cpu usage
         // For simplicity, passing a clone, but note System::refresh is needed
         let state_clone = self.state.clone();
+        let req_counter = self.requests_processed.clone();
         
         tokio::spawn(async move {
             let mut sys = System::new();
@@ -96,7 +99,7 @@ impl WorkerService {
                     timestamp: chrono::Utc::now(),
                     status: current_state.status,
                     current_task_id: current_state.current_task_id,
-                    requests_processed: 0, // Needs shared state
+                    requests_processed: req_counter.load(Ordering::Relaxed),
                     cpu_usage,
                     memory_usage_mb: memory_usage / 1024 / 1024,
                     active_threads: 1,
@@ -153,7 +156,9 @@ impl WorkerService {
         });
         
         // Callback for streaming results
-        let callback = move |result| {
+        let req_counter = self.requests_processed.clone();
+        let callback = move |result: crate::models::WorkerResult| {
+             req_counter.fetch_add(result.total_requests, Ordering::Relaxed);
              let redis = redis.clone();
              tokio::spawn(async move {
                  if let Ok(json) = serde_json::to_string(&result) {

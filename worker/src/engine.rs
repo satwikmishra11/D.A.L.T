@@ -67,6 +67,16 @@ impl TaskExecutor {
 
         let (metrics_tx, mut metrics_rx) = mpsc::unbounded_channel::<RequestSample>();
         let task_id_clone = task.task_id.clone();
+        let scenario_id_clone = if task.scenario_id.is_empty() {
+            None
+        } else {
+            Some(task.scenario_id.clone())
+        };
+        let execution_id_clone = if task.execution_id.is_empty() {
+            None
+        } else {
+            Some(task.execution_id.clone())
+        };
         let worker_id_clone = self.worker_id.clone();
         let callback_clone = Arc::new(progress_callback);
 
@@ -91,6 +101,8 @@ impl TaskExecutor {
                         emit_snapshot(
                             &mut collector,
                             window_secs,
+                            scenario_id_clone.as_deref(),
+                            execution_id_clone.as_deref(),
                             &task_id_clone,
                             &worker_id_clone,
                             &*callback_clone,
@@ -105,6 +117,8 @@ impl TaskExecutor {
                                 emit_snapshot(
                                     &mut collector,
                                     window_secs,
+                                    scenario_id_clone.as_deref(),
+                                    execution_id_clone.as_deref(),
                                     &task_id_clone,
                                     &worker_id_clone,
                                     &*callback_clone,
@@ -348,6 +362,8 @@ fn record_sample(collector: &mut MetricsCollector, sample: RequestSample) {
 fn emit_snapshot(
     collector: &mut MetricsCollector,
     window_secs: f64,
+    scenario_id: Option<&str>,
+    execution_id: Option<&str>,
     task_id: &str,
     worker_id: &str,
     callback: &(impl Fn(WorkerResult) + Send + Sync),
@@ -360,6 +376,8 @@ fn emit_snapshot(
             stats.count as f64
         };
         let result = WorkerResult {
+            scenario_id: scenario_id.map(str::to_string),
+            execution_id: execution_id.map(str::to_string),
             task_id: task_id.to_string(),
             worker_id: worker_id.to_string(),
             timestamp: chrono::Utc::now(),
@@ -464,6 +482,7 @@ mod tests {
         WorkerTask {
             task_id: "test-task".to_string(),
             execution_id: "test-exec".to_string(),
+            scenario_id: "test-scenario".to_string(),
             target_url: "http://example.com".to_string(),
             method: HttpMethod::GET,
             headers: None,

@@ -34,11 +34,11 @@ public class SchedulerService {
     public void scheduleStop(String executionId, int durationSeconds) {
         scheduler.schedule(() -> {
             try {
-                orchestrationService.stopScenario(executionId);
+                orchestrationService.completeScenario(executionId);
             } catch (Exception e) {
-                log.error("Failed to stop scenario execution: {}", executionId, e);
+                log.error("Failed to complete scenario execution: {}", executionId, e);
             }
-        }, durationSeconds, java.util.concurrent.TimeUnit.SECONDS);
+        }, durationSeconds + 2L, java.util.concurrent.TimeUnit.SECONDS);
     }
     
     @Scheduled(fixedRate = 60000) // Every minute

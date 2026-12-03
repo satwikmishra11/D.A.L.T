@@ -75,9 +75,11 @@ public class RedisQueueService {
     }
     
     public List<WorkerResult> pollResults(int count) {
-        return redisTemplate.opsForList()
-            .leftPop(resultsQueue, count)
-            .stream()
+        List<String> raw = redisTemplate.opsForList().leftPop(resultsQueue, count);
+        if (raw == null || raw.isEmpty()) {
+            return List.of();
+        }
+        return raw.stream()
             .map(json -> {
                 try {
                     return objectMapper.readValue(json, WorkerResult.class);

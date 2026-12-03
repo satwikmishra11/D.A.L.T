@@ -14,15 +14,20 @@ pub enum HttpMethod {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WorkerTask {
     pub task_id: String,
+    #[serde(default)]
     pub execution_id: String,
+    #[serde(default)]
+    pub scenario_id: String,
     pub target_url: String,
     pub method: HttpMethod,
     pub headers: Option<HashMap<String, String>>,
     pub body: Option<String>,
     pub rps: u32,
     pub duration_seconds: u32,
+    #[serde(default)]
     pub org_id: String,
     #[serde(default)]
     pub timeout_seconds: Option<u32>,
@@ -34,7 +39,7 @@ pub struct WorkerTask {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub enum ProfileType {
     CONSTANT,
-    #[serde(rename = "RAMP_UP")]
+    #[serde(rename = "RAMP_UP", alias = "RAMP")]
     RampUp,
     SPIKE,
     BURST,
@@ -63,7 +68,12 @@ pub struct LoadProfile {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WorkerResult {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scenario_id: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub execution_id: Option<String>,
     pub task_id: String,
     pub worker_id: String,
     pub timestamp: DateTime<Utc>,
@@ -102,6 +112,7 @@ pub struct WorkerResult {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "UPPERCASE")]
 pub enum WorkerStatus {
     Idle,
     Busy,
@@ -110,6 +121,7 @@ pub enum WorkerStatus {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct WorkerHeartbeat {
     pub worker_id: String,
     pub timestamp: DateTime<Utc>,

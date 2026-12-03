@@ -109,6 +109,26 @@ public class LoadTestOrchestrationService {
     }
 
     @Transactional
+    public void completeScenario(String executionId) {
+        log.info("Completing execution {}", executionId);
+
+        LoadTestScenario scenario = scenarioRepository.findByLastExecutionId(executionId)
+                .orElse(null);
+
+        if (scenario != null) {
+            if (scenario.isRunning()) {
+                scenario.setRunning(false);
+                scenario.setStatus(ScenarioStatus.COMPLETED);
+                scenario.setCompletedAt(Instant.now());
+                scenarioRepository.save(scenario);
+            }
+            webSocketMetricsStreamer.unregisterScenario(scenario.getId());
+        } else {
+            log.warn("Could not find scenario for completed execution ID: {}", executionId);
+        }
+    }
+
+    @Transactional
     public void stopScenario(String executionId) {
         log.info("Stopping execution {}", executionId);
         

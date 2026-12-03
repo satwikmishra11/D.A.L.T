@@ -59,6 +59,7 @@ loadtest:
   admission:
     host: localhost
     port: 9090
+    auth-token: ${ADMISSION_AUTH_TOKEN:default-dev-secret-change-me}
 
   worker:
     timeout: 30000  # 30 seconds
