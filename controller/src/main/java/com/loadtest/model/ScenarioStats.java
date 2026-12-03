@@ -26,6 +26,7 @@ public class ScenarioStats {
     private double p90LatencyMs;
     private double p95LatencyMs;
     private double p99LatencyMs;
+    private double p999LatencyMs;
     
     private Map<Integer, Long> statusCodeDistribution;
     private Map<String, Long> errorTypeDistribution;

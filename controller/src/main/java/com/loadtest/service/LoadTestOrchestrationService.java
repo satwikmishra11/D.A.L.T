@@ -48,6 +48,7 @@ public class LoadTestOrchestrationService {
            ADMISSION CONTROL
            =============================== */
         admissionClient.validate(
+            scenario.getUserId(),
             scenario.getId(),
             scenario.getNumWorkers(),
             scenario.getDurationSeconds(),
@@ -74,8 +75,10 @@ public class LoadTestOrchestrationService {
 
         scenario.setLastExecutionId(executionId);
         scenario.setLastExecutedAt(Instant.now());
+        scenario.setStartedAt(Instant.now());
         scenario.setRunning(true);
         scenarioRepository.save(scenario);
+        metricsAggregationService.registerExecution(scenarioId, executionId);
 
         /* ===============================
            TASK DISTRIBUTION

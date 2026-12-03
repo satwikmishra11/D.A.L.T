@@ -37,6 +37,7 @@ async-trait = "0.1"
 
 # Metrics & Stats
 hdrhistogram = "7.5"
+base64 = "0.21"
 sysinfo = "0.30"
 
 # Configuration

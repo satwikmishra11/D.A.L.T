@@ -75,12 +75,18 @@ pub struct WorkerResult {
     pub error_count: u64,
     
     // Latency stats (ms)
+    pub min_latency_ms: f64,
     pub avg_latency_ms: f64,
     pub p50_latency_ms: f64,
     pub p90_latency_ms: f64,
     pub p95_latency_ms: f64,
     pub p99_latency_ms: f64,
+    pub p999_latency_ms: f64,
     pub max_latency_ms: f64,
+
+    /// Base64-encoded HdrHistogram V2Deflate snapshot for exact cross-worker/window merging.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub histogram_b64: Option<String>,
     
     // Throughput
     pub actual_rps: f64,
