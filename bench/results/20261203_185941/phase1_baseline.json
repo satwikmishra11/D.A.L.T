@@ -1,0 +1,192 @@
+{
+  "environment": {
+    "captured_at": "2026-12-03T13:29:42.636982+00:00",
+    "os": "macOS-26.3.1-arm64-arm-64bit",
+    "kernel": "Darwin Satwiks-Macbook-Pro.local 25.3.0 Darwin Kernel Version 25.3.0: Wed Jan 28 20:51:28 PST 2026; root:xnu-12377.91.3~2/RELEASE_ARM64_T6041 arm64",
+    "cpu_model": "Apple M4 Pro",
+    "logical_cores": 12,
+    "ram_bytes": 25769803776,
+    "ram_gib": 24.0,
+    "docker_version": "Docker version 28.3.2, build 578ccf6",
+    "docker_compose_version": "Docker Compose version v2.38.2-desktop.1",
+    "docker_vm": {
+      "ncpu": 12,
+      "mem_bytes": 8217751552,
+      "os": "Docker Desktop",
+      "arch": "aarch64",
+      "server_version": "28.3.2"
+    },
+    "git_commit": "a829a7221d4f59ca5b91da7797e8f08852194d4b",
+    "git_dirty": true,
+    "containers": [
+      {
+        "name": "dalt-worker-1",
+        "image": "dalt-worker",
+        "cpuset": "8-11",
+        "nano_cpus": 1000000000,
+        "mem_limit_bytes": 536870912
+      },
+      {
+        "name": "loadtest-admission",
+        "image": "dalt-admission",
+        "cpuset": "7",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 268435456
+      },
+      {
+        "name": "loadtest-bench-target",
+        "image": "dalt-bench-target",
+        "cpuset": "0-2",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 536870912
+      },
+      {
+        "name": "loadtest-controller",
+        "image": "dalt-controller",
+        "cpuset": "4-5",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 1610612736
+      },
+      {
+        "name": "loadtest-mongodb",
+        "image": "mongo:7.0",
+        "cpuset": "6",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 1073741824
+      },
+      {
+        "name": "loadtest-redis",
+        "image": "redis:7-alpine",
+        "cpuset": "3",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 536870912
+      }
+    ]
+  },
+  "summary": [
+    {
+      "connections": 200,
+      "rps_median": 272914.0415809471,
+      "rps_min": 271270.7111570445,
+      "rps_max": 273767.3386771547,
+      "p50_ms_median": 0.58275,
+      "p95_ms_median": 1.803,
+      "p99_ms_median": 2.882666,
+      "p99_ms_min": 2.878459,
+      "p99_ms_max": 2.979583,
+      "p999_ms_median": 4.767917,
+      "target_cpu_pct_median": 283.08
+    },
+    {
+      "connections": 400,
+      "rps_median": 279255.8273301759,
+      "rps_min": 277643.2903927745,
+      "rps_max": 281992.0113328457,
+      "p50_ms_median": 1.346417,
+      "p95_ms_median": 2.655791,
+      "p99_ms_median": 3.747541,
+      "p99_ms_min": 3.725,
+      "p99_ms_max": 4.156792,
+      "p999_ms_median": 7.019083,
+      "target_cpu_pct_median": 297.68
+    }
+  ],
+  "runs": [
+    {
+      "connections": 200,
+      "run": 1,
+      "warmup_s": 10,
+      "measured_s": 50,
+      "achieved_rps": 272914.0415809471,
+      "success_rate": 1.0,
+      "total_requests": 13651323,
+      "p50_ms": 0.577375,
+      "p90_ms": 1.495625,
+      "p95_ms": 1.8225419999999999,
+      "p99_ms": 2.979583,
+      "p999_ms": 4.767917,
+      "target_cpu_pct_median": 281.45,
+      "target_mem_mib_max": 15.89
+    },
+    {
+      "connections": 200,
+      "run": 2,
+      "warmup_s": 10,
+      "measured_s": 50,
+      "achieved_rps": 273767.3386771547,
+      "success_rate": 1.0,
+      "total_requests": 13694700,
+      "p50_ms": 0.58275,
+      "p90_ms": 1.4905000000000002,
+      "p95_ms": 1.7994160000000001,
+      "p99_ms": 2.878459,
+      "p999_ms": 4.74775,
+      "target_cpu_pct_median": 283.08,
+      "target_mem_mib_max": 16.18
+    },
+    {
+      "connections": 200,
+      "run": 3,
+      "warmup_s": 10,
+      "measured_s": 50,
+      "achieved_rps": 271270.7111570445,
+      "success_rate": 1.0,
+      "total_requests": 13568885,
+      "p50_ms": 0.589084,
+      "p90_ms": 1.498416,
+      "p95_ms": 1.803,
+      "p99_ms": 2.882666,
+      "p999_ms": 5.060709,
+      "target_cpu_pct_median": 284.34,
+      "target_mem_mib_max": 16.28
+    },
+    {
+      "connections": 400,
+      "run": 1,
+      "warmup_s": 10,
+      "measured_s": 50,
+      "achieved_rps": 279255.8273301759,
+      "success_rate": 1.0,
+      "total_requests": 13969562,
+      "p50_ms": 1.352708,
+      "p90_ms": 2.317541,
+      "p95_ms": 2.655791,
+      "p99_ms": 3.747541,
+      "p999_ms": 7.019083,
+      "target_cpu_pct_median": 298.1,
+      "target_mem_mib_max": 23.82
+    },
+    {
+      "connections": 400,
+      "run": 2,
+      "warmup_s": 10,
+      "measured_s": 50,
+      "achieved_rps": 277643.2903927745,
+      "success_rate": 1.0,
+      "total_requests": 13889041,
+      "p50_ms": 1.346417,
+      "p90_ms": 2.33825,
+      "p95_ms": 2.706625,
+      "p99_ms": 4.156792,
+      "p999_ms": 7.7533330000000005,
+      "target_cpu_pct_median": 297.01,
+      "target_mem_mib_max": 23.62
+    },
+    {
+      "connections": 400,
+      "run": 3,
+      "warmup_s": 10,
+      "measured_s": 50,
+      "achieved_rps": 281992.0113328457,
+      "success_rate": 1.0,
+      "total_requests": 14105885,
+      "p50_ms": 1.3439999999999999,
+      "p90_ms": 2.307125,
+      "p95_ms": 2.64675,
+      "p99_ms": 3.725,
+      "p999_ms": 6.246207999999999,
+      "target_cpu_pct_median": 297.68,
+      "target_mem_mib_max": 23.74
+    }
+  ]
+}
