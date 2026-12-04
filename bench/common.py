@@ -77,6 +77,34 @@ def iso_to_epoch(ts: str) -> float:
     return dt.datetime.fromisoformat(ts).timestamp()
 
 
+def vm_now_epoch() -> float:
+    """Return current UTC epoch from the Docker VM clock to avoid macOS sleep skew."""
+    try:
+        r = run_cmd(["docker", "exec", "loadtest-controller", "date", "-u", "+%s.%N"], timeout=5)
+        if r.returncode == 0 and r.stdout.strip():
+            return float(r.stdout.strip())
+    except Exception:
+        pass
+    return time.time()
+
+
+def wait_redis_results_drained(timeout_s: float = 20.0) -> int:
+    """Wait until Redis result queue is empty and trailing ResultProcessorService flush settles."""
+    deadline = time.time() + timeout_s
+    qlen = -1
+    while time.time() < deadline:
+        try:
+            r = run_cmd(["docker", "exec", "loadtest-redis", "redis-cli", "LLEN", "loadtest:results"], timeout=5)
+            qlen = int(r.stdout.strip() or 0)
+            if qlen == 0:
+                time.sleep(0.75)
+                return 0
+        except Exception:
+            pass
+        time.sleep(0.25)
+    return qlen
+
+
 def collect_environment() -> Dict[str, Any]:
     def out(cmd: Sequence[str]) -> str:
         try:
@@ -365,12 +393,12 @@ class DaltClient:
         while time.time() < deadline:
             try:
                 workers = self.get_workers()
-                now_epoch = time.time()
+                now_epoch = vm_now_epoch()
                 idle = [
                     w for w in workers
                     if w.get("status") == "IDLE"
                     and w.get("lastHeartbeat")
-                    and (now_epoch - iso_to_epoch(w["lastHeartbeat"])) < 20.0
+                    and (now_epoch - iso_to_epoch(w["lastHeartbeat"])) < 25.0
                 ]
                 if len(idle) >= expected_count:
                     return idle
@@ -478,12 +506,12 @@ class DaltClient:
                         scenario_done = True
                 if scenario_done:
                     workers = self.get_workers()
-                    now_epoch = time.time()
+                    now_epoch = vm_now_epoch()
                     idle = [
                         w for w in workers
                         if w.get("status") == "IDLE"
                         and w.get("lastHeartbeat")
-                        and (now_epoch - iso_to_epoch(w["lastHeartbeat"])) < 20.0
+                        and (now_epoch - iso_to_epoch(w["lastHeartbeat"])) < 25.0
                     ]
                     if len(idle) >= num_workers:
                         break
@@ -491,8 +519,8 @@ class DaltClient:
                 pass
             time.sleep(tick_interval_s)
 
-        # Allow trailing ResultProcessorService 500ms poll cycle to drain Redis->Mongo.
-        time.sleep(2.5)
+        # Wait until ResultProcessorService drains all queued worker metrics into MongoDB.
+        wait_redis_results_drained(timeout_s=20.0)
 
         docker_summary = sampler.stop() if sampler else {}
         export_data = self.export_json(sid)

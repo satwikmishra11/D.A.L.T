@@ -22,6 +22,7 @@ from common import (
     get_results_dir,
     iso_to_epoch,
     run_cmd,
+    wait_redis_results_drained,
     write_csv,
     write_json,
 )
@@ -106,6 +107,7 @@ def main() -> None:
     for ws_count in WS_CLIENT_COUNTS:
         runs_for_ws = []
         for run_idx in range(1, REPEATS + 1):
+            client.wait_for_idle_workers(n_workers, timeout_s=60)
             clock_offset = measure_container_clock_offset()
             run_cmd(["docker", "exec", "loadtest-redis", "redis-cli", "DEL", "loadtest:tasks", "loadtest:results"], timeout=10)
             requests.post(f"{TARGET_HOST_URL}/_stats", timeout=5)
@@ -186,8 +188,8 @@ def main() -> None:
             mon_thread = threading.Thread(target=monitor_loop, daemon=True)
             mon_thread.start()
 
-            # Wait until scenario completes
-            deadline = t_start + DURATION_S + 15.0
+            # Wait until scenario completes and result queue drains
+            deadline = t_start + DURATION_S + 30.0
             while time.time() < deadline:
                 try:
                     cur = client.get_scenario(sid)
@@ -195,8 +197,8 @@ def main() -> None:
                         break
                 except Exception:
                     pass
-                time.sleep(2.0)
-            time.sleep(2.0)
+                time.sleep(1.5)
+            wait_redis_results_drained(timeout_s=15.0)
 
             stop_mon.set()
             mon_thread.join(timeout=5)

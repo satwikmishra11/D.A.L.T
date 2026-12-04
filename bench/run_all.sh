@@ -14,6 +14,7 @@ echo "Results dir: $BENCH_RESULTS_DIR"
 
 echo "[0/4] Building helper tools..."
 (cd bench/tools/hdr-merge && cargo build --release)
+(cd bench/tools/adm-probe && go build -o adm_probe .)
 docker build -t dalt-oha-runner bench/tools/oha-runner
 
 echo "[1/4] Building & starting D.A.L.T stack..."

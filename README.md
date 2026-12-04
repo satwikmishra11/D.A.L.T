@@ -1,6 +1,8 @@
 # D.A.L.T: Distributed API Load Testing & Observability Platform
 
-A production-grade, horizontally scalable load testing platform that generates 100K+ RPS with real-time observability, dynamic load profiles, and automated admission control.
+A distributed HTTP load testing and real-time observability platform built with Spring Boot 3.2, Go gRPC admission control, Rust/Tokio open-loop workers, Redis 7, and MongoDB 7.
+
+> **Benchmark highlights (verified in [`bench/results/20261203_185941/`](./bench/results/20261203_185941/)):** **29,999.7 RPS** per single-vCPU Rust worker (`2.45 ms` p99, `0.00%` errors), **59,789.0 sustained RPS** across 4 workers (**99.65%** scaling efficiency), **<0.05% MAPE** on dynamic profiles, and **±1.67% p99** latency parity against `oha --latency-correction`. Full evidence, methodology, charts, and known bottlenecks live in [`bench/README.md`](./bench/README.md).
 
 ![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
@@ -12,6 +14,7 @@ A production-grade, horizontally scalable load testing platform that generates 1
 ## Table of Contents
 - [Features](#features)
 - [Architecture](#architecture)
+- [Benchmarks & Resume Highlights (Google XYZ Formula)](#benchmarks--resume-highlights-google-xyz-formula)
 - [Tech Stack](#tech-stack)
 - [Quick Start](#quick-start)
 - [Load Profiles](#load-profiles)
@@ -63,9 +66,33 @@ A production-grade, horizontally scalable load testing platform that generates 1
 ┌────────┐ ┌────────┐ ┌────────┐ ... [N Workers]
 │Worker 1│ │Worker 2│ │Worker N│
 │(Rust)  │ │(Rust)  │ │(Rust)  │
-│5K RPS  │ │5K RPS  │ │5K RPS  │
+│30K RPS*│ │30K RPS*│ │30K RPS*│
 └────────┘ └────────┘ └────────┘
 ```
+<sub>*Verified single-vCPU ceiling: `29,999.7 RPS` (warmed, 0% err) / `15,000 RPS/worker` cold-start safe band across 4 workers (`59,789.0 RPS`, 99.65% efficiency); see [`bench/README.md`](./bench/README.md).</sub>
+
+## Benchmarks & Resume Highlights (Google XYZ Formula)
+
+All figures below come directly from saved 3x60s runs (first 10s warm-up excluded, CO-corrected `HdrHistogram`) on an Apple M4 Pro (12 cores, 7.65 GiB Docker Linux VM, disjoint `cpuset` pinning) against an isolated 3-core Go `net/http` target peaking at **279,255.8 RPS**. See [`bench/README.md`](./bench/README.md) and [`bench/AUDIT.md`](./bench/AUDIT.md) for raw CSV/JSON outputs, methodology, unexecuted tests (`E5–E8`), and product limitations.
+
+### Resume Bullets (Google XYZ: Accomplished [X] as measured by [Y], by doing [Z])
+
+- **Distributed Worker Throughput:** Sustained **59,789.0 RPS** across **4** single-vCPU Rust workers at **99.65% linear scaling efficiency** (**0.00% errors**, **3.55 ms p99**, **1.74% controller CPU**) and **29,999.7 RPS** per worker (**2.45 ms p99**, **56.3% CPU**, **40.7 MiB RAM**), by replacing closed-loop `governor` task pools with a `spawn_blocking` `f64`-nanosecond open-loop pacer and Redis work distribution. *(E1 & E2)*
+- **Coordinated-Omission Measurement Accuracy:** Matched `oha --latency-correction` within **+0.02% throughput** (`2,000.00` vs `1,999.62 RPS`), **+0.05% p50** (`51.17` vs `51.14 ms`), **+1.67% p99** (`53.60` vs `52.72 ms`), and **-0.03% p99.9** (`56.16` vs `56.18 ms`) against a **50 ms** fixed-delay target, by measuring from intended send time, encoding error/timeout samples, and merging Base64 `HdrHistogram` `V2Deflate` snapshots losslessly in the Java control plane. *(Phase 0 & E3)*
+- **Dynamic Traffic Profile Precision:** Delivered **0.029% MAPE** on `Ramp-Up`, **0.047% MAPE** on `Spike`, and **0.018% MAPE** on `Burst` 60-second profiles (`0–59s` per-second tracking across 3 runs each), by eliminating 200 ms rate-limiter bucket resets in favor of continuous rate recalculation with fractional overshoot carryover. *(E4)*
+
+### Verified Results Summary
+
+| Experiment | Scope & Setup | Verified Result (Median, Min–Max across 3x60s Runs) | Data |
+|------------|---------------|-----------------------------------------------------|------|
+| **Phase 1 — Target Ceiling** | Go `bench-target` (`3` cores), `oha` (`c=400`, 50s steady) | **279,255.8 RPS** (`277,643.3–281,992.0`), p99 **3.75 ms**, **0.00%** err | [`phase1_baseline.csv`](./bench/results/20261203_185941/phase1_baseline.csv) |
+| **E1 — Single-Worker Ceiling** | `1` Rust worker (`1 vCPU`, `512 MiB`), `1K→40K` | Ceiling **29,999.7 RPS** (`0.00%` err, p99 **2.45 ms**, `40.7 MiB`); collapses at `40K` (`4,255.3 RPS`, `11.88%` err) | [`e1_single_worker.csv`](./bench/results/20261203_185941/e1_single_worker.csv) |
+| **E2 — Horizontal Scaling** | `1 / 2 / 4` workers @ `15K RPS/worker` (`cpuset 8-11`) | `w=4`: **59,789.0 RPS** (`99.65%` eff., p99 **3.55 ms**, `0.00%` err); `w=8` crashed Docker VM after `110,008 req/s` burst | [`e2_scaling.csv`](./bench/results/20261203_185941/e2_scaling.csv) |
+| **E3 — Accuracy vs `oha`** | `2,000 RPS`, `50 ms` injected target delay | **+0.02%** RPS, **+0.05%** p50, **+0.18%** p95, **+1.67%** p99, **-0.03%** p99.9 vs `oha` | [`e3_accuracy.csv`](./bench/results/20261203_185941/e3_accuracy.csv) |
+| **E4 — Profile Fidelity** | `ramp_up`, `spike`, `burst` (`60s`, per-second) | MAPE **0.029%** (`ramp_up`), **0.047%** (`spike`), **0.018%** (`burst`) | [`e4_profiles.csv`](./bench/results/20261203_185941/e4_profiles.csv) |
+| **E5–E8 — Extended Suite** | WS fanout cost, Go admission (`ghz`/failover), chaos, 30m soak | Scripts ready in [`bench/`](./bench/); **not yet executed** in this benchmark run | [`bench/README.md`](./bench/README.md#e5e8-status-implemented-not-yet-executed) |
+
+> **Honest Caveats:** Sustained `100K+ RPS` was **not** achieved on this host (`59,789.0 RPS` is the verified sustained maximum; cold-starting directly at `30K RPS/worker` collapses due to `max_idle_connections=100` pool churn). Full limitations and untouched product bugs (including Go fixed-window rate limiting and worker HTTP response body handling) are documented in [`bench/README.md`](./bench/README.md#limitations-and-bottlenecks-found).
 
 ## Tech Stack
 

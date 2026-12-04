@@ -1,0 +1,1820 @@
+{
+  "environment": {
+    "captured_at": "2026-12-04T05:03:30.739135+00:00",
+    "os": "macOS-26.3.1-arm64-arm-64bit",
+    "kernel": "Darwin Satwiks-Macbook-Pro.local 25.3.0 Darwin Kernel Version 25.3.0: Wed Jan 28 20:51:28 PST 2026; root:xnu-12377.91.3~2/RELEASE_ARM64_T6041 arm64",
+    "cpu_model": "Apple M4 Pro",
+    "logical_cores": 12,
+    "ram_bytes": 25769803776,
+    "ram_gib": 24.0,
+    "docker_version": "Docker version 28.3.2, build 578ccf6",
+    "docker_compose_version": "Docker Compose version v2.38.2-desktop.1",
+    "docker_vm": {
+      "ncpu": 12,
+      "mem_bytes": 8217751552,
+      "os": "Docker Desktop",
+      "arch": "aarch64",
+      "server_version": "28.3.2"
+    },
+    "git_commit": "a67983af951c6906d595b97ea0412ad949a9b9f7",
+    "git_dirty": true,
+    "containers": [
+      {
+        "name": "dalt-worker-5",
+        "image": "dalt-worker",
+        "cpuset": "8-11",
+        "nano_cpus": 1000000000,
+        "mem_limit_bytes": 536870912
+      },
+      {
+        "name": "loadtest-admission",
+        "image": "dalt-admission",
+        "cpuset": "7",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 268435456
+      },
+      {
+        "name": "loadtest-bench-target",
+        "image": "dalt-bench-target",
+        "cpuset": "0-2",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 2147483648
+      },
+      {
+        "name": "loadtest-controller",
+        "image": "dalt-controller",
+        "cpuset": "4-5",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 1610612736
+      },
+      {
+        "name": "loadtest-mongodb",
+        "image": "mongo:7.0",
+        "cpuset": "6",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 1073741824
+      },
+      {
+        "name": "loadtest-redis",
+        "image": "redis:7-alpine",
+        "cpuset": "3",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 536870912
+      }
+    ]
+  },
+  "profiles": {
+    "ramp_up": {
+      "type": "RAMP",
+      "initialRps": 200,
+      "targetRps": 2000,
+      "rampUpSeconds": 40
+    },
+    "spike": {
+      "type": "SPIKE",
+      "initialRps": 200,
+      "targetRps": 2000,
+      "rampUpSeconds": 0
+    },
+    "burst": {
+      "type": "BURST",
+      "initialRps": 200,
+      "targetRps": 200,
+      "rampUpSeconds": 0,
+      "bursts": [
+        {
+          "startSecond": 10,
+          "durationSeconds": 10,
+          "rps": 2000
+        },
+        {
+          "startSecond": 35,
+          "durationSeconds": 10,
+          "rps": 2500
+        }
+      ]
+    }
+  },
+  "summary": [
+    {
+      "profile": "ramp_up",
+      "mape_0_59_median_pct": 0.02852019586084484,
+      "mape_0_59_min_pct": 0.008643608269335894,
+      "mape_0_59_max_pct": 0.03131811482033114,
+      "mape_10_59_median_pct": 0.034224235033013806,
+      "mape_10_59_min_pct": 0.010372329923203074,
+      "mape_10_59_max_pct": 0.03758173778439737
+    },
+    {
+      "profile": "spike",
+      "mape_0_59_median_pct": 0.047472573711191644,
+      "mape_0_59_min_pct": 0.03421696504783313,
+      "mape_0_59_max_pct": 0.10101072994044749,
+      "mape_10_59_median_pct": 0.03902478076112229,
+      "mape_10_59_min_pct": 0.03348892948597118,
+      "mape_10_59_max_pct": 0.11528436677422137
+    },
+    {
+      "profile": "burst",
+      "mape_0_59_median_pct": 0.018166666666666668,
+      "mape_0_59_min_pct": 0.005666666666666667,
+      "mape_0_59_max_pct": 0.021333333333333333,
+      "mape_10_59_median_pct": 0.0218,
+      "mape_10_59_min_pct": 0.0068000000000000005,
+      "mape_10_59_max_pct": 0.0256
+    }
+  ],
+  "runs": {
+    "ramp_up": [
+      {
+        "profile": "ramp_up",
+        "run": 1,
+        "mape_full_0_59_pct": 0.03131811482033114,
+        "mape_steady_10_59_pct": 0.03758173778439737,
+        "raw_total_requests": 83099
+      },
+      {
+        "profile": "ramp_up",
+        "run": 2,
+        "mape_full_0_59_pct": 0.008643608269335894,
+        "mape_steady_10_59_pct": 0.010372329923203074,
+        "raw_total_requests": 83100
+      },
+      {
+        "profile": "ramp_up",
+        "run": 3,
+        "mape_full_0_59_pct": 0.02852019586084484,
+        "mape_steady_10_59_pct": 0.034224235033013806,
+        "raw_total_requests": 83100
+      }
+    ],
+    "spike": [
+      {
+        "profile": "spike",
+        "run": 1,
+        "mape_full_0_59_pct": 0.047472573711191644,
+        "mape_steady_10_59_pct": 0.03902478076112229,
+        "raw_total_requests": 66000
+      },
+      {
+        "profile": "spike",
+        "run": 2,
+        "mape_full_0_59_pct": 0.03421696504783313,
+        "mape_steady_10_59_pct": 0.03348892948597118,
+        "raw_total_requests": 66000
+      },
+      {
+        "profile": "spike",
+        "run": 3,
+        "mape_full_0_59_pct": 0.10101072994044749,
+        "mape_steady_10_59_pct": 0.11528436677422137,
+        "raw_total_requests": 66000
+      }
+    ],
+    "burst": [
+      {
+        "profile": "burst",
+        "run": 1,
+        "mape_full_0_59_pct": 0.021333333333333333,
+        "mape_steady_10_59_pct": 0.0256,
+        "raw_total_requests": 53000
+      },
+      {
+        "profile": "burst",
+        "run": 2,
+        "mape_full_0_59_pct": 0.018166666666666668,
+        "mape_steady_10_59_pct": 0.0218,
+        "raw_total_requests": 53000
+      },
+      {
+        "profile": "burst",
+        "run": 3,
+        "mape_full_0_59_pct": 0.005666666666666667,
+        "mape_steady_10_59_pct": 0.0068000000000000005,
+        "raw_total_requests": 53000
+      }
+    ]
+  },
+  "timeseries": [
+    {
+      "profile": "ramp_up",
+      "second": 0,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 1,
+      "planned_rps": 245.0,
+      "actual_rps_median": 245.0,
+      "actual_rps_min": 245.0,
+      "actual_rps_max": 245.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 2,
+      "planned_rps": 290.0,
+      "actual_rps_median": 290.0,
+      "actual_rps_min": 290.0,
+      "actual_rps_max": 290.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 3,
+      "planned_rps": 335.0,
+      "actual_rps_median": 335.0,
+      "actual_rps_min": 335.0,
+      "actual_rps_max": 335.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 4,
+      "planned_rps": 380.0,
+      "actual_rps_median": 380.0,
+      "actual_rps_min": 380.0,
+      "actual_rps_max": 380.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 5,
+      "planned_rps": 425.0,
+      "actual_rps_median": 425.0,
+      "actual_rps_min": 425.0,
+      "actual_rps_max": 425.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 6,
+      "planned_rps": 470.0,
+      "actual_rps_median": 470.0,
+      "actual_rps_min": 470.0,
+      "actual_rps_max": 470.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 7,
+      "planned_rps": 515.0,
+      "actual_rps_median": 515.0,
+      "actual_rps_min": 515.0,
+      "actual_rps_max": 515.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 8,
+      "planned_rps": 560.0,
+      "actual_rps_median": 560.0,
+      "actual_rps_min": 560.0,
+      "actual_rps_max": 560.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 9,
+      "planned_rps": 605.0,
+      "actual_rps_median": 605.0,
+      "actual_rps_min": 605.0,
+      "actual_rps_max": 605.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 10,
+      "planned_rps": 650.0,
+      "actual_rps_median": 650.0,
+      "actual_rps_min": 650.0,
+      "actual_rps_max": 650.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 11,
+      "planned_rps": 695.0,
+      "actual_rps_median": 695.0,
+      "actual_rps_min": 694.0,
+      "actual_rps_max": 695.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 12,
+      "planned_rps": 740.0,
+      "actual_rps_median": 740.0,
+      "actual_rps_min": 739.0,
+      "actual_rps_max": 740.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 13,
+      "planned_rps": 785.0,
+      "actual_rps_median": 786.0,
+      "actual_rps_min": 785.0,
+      "actual_rps_max": 787.0,
+      "ape_median_pct": 0.12738853503184713
+    },
+    {
+      "profile": "ramp_up",
+      "second": 14,
+      "planned_rps": 830.0,
+      "actual_rps_median": 830.0,
+      "actual_rps_min": 830.0,
+      "actual_rps_max": 831.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 15,
+      "planned_rps": 875.0,
+      "actual_rps_median": 875.0,
+      "actual_rps_min": 874.0,
+      "actual_rps_max": 875.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 16,
+      "planned_rps": 920.0,
+      "actual_rps_median": 920.0,
+      "actual_rps_min": 920.0,
+      "actual_rps_max": 920.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 17,
+      "planned_rps": 965.0,
+      "actual_rps_median": 965.0,
+      "actual_rps_min": 965.0,
+      "actual_rps_max": 965.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 18,
+      "planned_rps": 1010.0,
+      "actual_rps_median": 1010.0,
+      "actual_rps_min": 1009.0,
+      "actual_rps_max": 1010.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 19,
+      "planned_rps": 1055.0,
+      "actual_rps_median": 1055.0,
+      "actual_rps_min": 1055.0,
+      "actual_rps_max": 1055.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 20,
+      "planned_rps": 1100.0,
+      "actual_rps_median": 1100.0,
+      "actual_rps_min": 1100.0,
+      "actual_rps_max": 1101.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 21,
+      "planned_rps": 1145.0,
+      "actual_rps_median": 1145.0,
+      "actual_rps_min": 1145.0,
+      "actual_rps_max": 1145.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 22,
+      "planned_rps": 1190.0,
+      "actual_rps_median": 1190.0,
+      "actual_rps_min": 1189.0,
+      "actual_rps_max": 1190.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 23,
+      "planned_rps": 1235.0,
+      "actual_rps_median": 1235.0,
+      "actual_rps_min": 1235.0,
+      "actual_rps_max": 1236.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 24,
+      "planned_rps": 1280.0,
+      "actual_rps_median": 1280.0,
+      "actual_rps_min": 1280.0,
+      "actual_rps_max": 1280.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 25,
+      "planned_rps": 1325.0,
+      "actual_rps_median": 1325.0,
+      "actual_rps_min": 1325.0,
+      "actual_rps_max": 1325.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 26,
+      "planned_rps": 1370.0,
+      "actual_rps_median": 1370.0,
+      "actual_rps_min": 1369.0,
+      "actual_rps_max": 1370.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 27,
+      "planned_rps": 1415.0,
+      "actual_rps_median": 1415.0,
+      "actual_rps_min": 1415.0,
+      "actual_rps_max": 1416.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 28,
+      "planned_rps": 1460.0,
+      "actual_rps_median": 1460.0,
+      "actual_rps_min": 1460.0,
+      "actual_rps_max": 1460.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 29,
+      "planned_rps": 1505.0,
+      "actual_rps_median": 1505.0,
+      "actual_rps_min": 1504.0,
+      "actual_rps_max": 1505.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 30,
+      "planned_rps": 1550.0,
+      "actual_rps_median": 1550.0,
+      "actual_rps_min": 1550.0,
+      "actual_rps_max": 1551.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 31,
+      "planned_rps": 1595.0,
+      "actual_rps_median": 1595.0,
+      "actual_rps_min": 1593.0,
+      "actual_rps_max": 1595.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 32,
+      "planned_rps": 1640.0,
+      "actual_rps_median": 1640.0,
+      "actual_rps_min": 1640.0,
+      "actual_rps_max": 1642.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 33,
+      "planned_rps": 1685.0,
+      "actual_rps_median": 1685.0,
+      "actual_rps_min": 1684.0,
+      "actual_rps_max": 1685.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 34,
+      "planned_rps": 1730.0,
+      "actual_rps_median": 1730.0,
+      "actual_rps_min": 1730.0,
+      "actual_rps_max": 1731.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 35,
+      "planned_rps": 1775.0,
+      "actual_rps_median": 1775.0,
+      "actual_rps_min": 1775.0,
+      "actual_rps_max": 1775.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 36,
+      "planned_rps": 1820.0,
+      "actual_rps_median": 1820.0,
+      "actual_rps_min": 1819.0,
+      "actual_rps_max": 1820.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 37,
+      "planned_rps": 1865.0,
+      "actual_rps_median": 1865.0,
+      "actual_rps_min": 1865.0,
+      "actual_rps_max": 1865.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 38,
+      "planned_rps": 1910.0,
+      "actual_rps_median": 1910.0,
+      "actual_rps_min": 1908.0,
+      "actual_rps_max": 1911.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 39,
+      "planned_rps": 1955.0,
+      "actual_rps_median": 1955.0,
+      "actual_rps_min": 1951.0,
+      "actual_rps_max": 1957.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 40,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2003.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 41,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1990.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 42,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2001.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2010.0,
+      "ape_median_pct": 0.05
+    },
+    {
+      "profile": "ramp_up",
+      "second": 43,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1999.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 44,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 45,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 46,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 47,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 48,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2001.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 49,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1999.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 50,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 51,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2001.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 52,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 53,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1999.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 54,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 55,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2001.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 56,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1999.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 57,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 58,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2001.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "ramp_up",
+      "second": 59,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1998.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 0,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 1,
+      "planned_rps": 260.0,
+      "actual_rps_median": 260.0,
+      "actual_rps_min": 260.0,
+      "actual_rps_max": 261.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 2,
+      "planned_rps": 320.0,
+      "actual_rps_median": 320.0,
+      "actual_rps_min": 319.0,
+      "actual_rps_max": 320.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 3,
+      "planned_rps": 380.0,
+      "actual_rps_median": 380.0,
+      "actual_rps_min": 380.0,
+      "actual_rps_max": 380.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 4,
+      "planned_rps": 440.0,
+      "actual_rps_median": 440.0,
+      "actual_rps_min": 440.0,
+      "actual_rps_max": 440.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 5,
+      "planned_rps": 500.0,
+      "actual_rps_median": 501.0,
+      "actual_rps_min": 500.0,
+      "actual_rps_max": 501.0,
+      "ape_median_pct": 0.2
+    },
+    {
+      "profile": "spike",
+      "second": 6,
+      "planned_rps": 560.0,
+      "actual_rps_median": 560.0,
+      "actual_rps_min": 559.0,
+      "actual_rps_max": 560.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 7,
+      "planned_rps": 620.0,
+      "actual_rps_median": 620.0,
+      "actual_rps_min": 619.0,
+      "actual_rps_max": 620.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 8,
+      "planned_rps": 680.0,
+      "actual_rps_median": 680.0,
+      "actual_rps_min": 680.0,
+      "actual_rps_max": 680.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 9,
+      "planned_rps": 740.0,
+      "actual_rps_median": 740.0,
+      "actual_rps_min": 740.0,
+      "actual_rps_max": 741.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 10,
+      "planned_rps": 800.0,
+      "actual_rps_median": 800.0,
+      "actual_rps_min": 800.0,
+      "actual_rps_max": 800.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 11,
+      "planned_rps": 860.0,
+      "actual_rps_median": 860.0,
+      "actual_rps_min": 860.0,
+      "actual_rps_max": 860.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 12,
+      "planned_rps": 920.0,
+      "actual_rps_median": 920.0,
+      "actual_rps_min": 920.0,
+      "actual_rps_max": 921.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 13,
+      "planned_rps": 980.0,
+      "actual_rps_median": 980.0,
+      "actual_rps_min": 975.0,
+      "actual_rps_max": 980.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 14,
+      "planned_rps": 1040.0,
+      "actual_rps_median": 1040.0,
+      "actual_rps_min": 1038.0,
+      "actual_rps_max": 1043.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 15,
+      "planned_rps": 1100.0,
+      "actual_rps_median": 1102.0,
+      "actual_rps_min": 1100.0,
+      "actual_rps_max": 1102.0,
+      "ape_median_pct": 0.18181818181818182
+    },
+    {
+      "profile": "spike",
+      "second": 16,
+      "planned_rps": 1160.0,
+      "actual_rps_median": 1159.0,
+      "actual_rps_min": 1158.0,
+      "actual_rps_max": 1160.0,
+      "ape_median_pct": 0.08620689655172414
+    },
+    {
+      "profile": "spike",
+      "second": 17,
+      "planned_rps": 1220.0,
+      "actual_rps_median": 1221.0,
+      "actual_rps_min": 1219.0,
+      "actual_rps_max": 1222.0,
+      "ape_median_pct": 0.08196721311475409
+    },
+    {
+      "profile": "spike",
+      "second": 18,
+      "planned_rps": 1280.0,
+      "actual_rps_median": 1280.0,
+      "actual_rps_min": 1280.0,
+      "actual_rps_max": 1281.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 19,
+      "planned_rps": 1340.0,
+      "actual_rps_median": 1340.0,
+      "actual_rps_min": 1340.0,
+      "actual_rps_max": 1340.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 20,
+      "planned_rps": 1400.0,
+      "actual_rps_median": 1400.0,
+      "actual_rps_min": 1400.0,
+      "actual_rps_max": 1400.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 21,
+      "planned_rps": 1460.0,
+      "actual_rps_median": 1460.0,
+      "actual_rps_min": 1460.0,
+      "actual_rps_max": 1460.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 22,
+      "planned_rps": 1520.0,
+      "actual_rps_median": 1518.0,
+      "actual_rps_min": 1506.0,
+      "actual_rps_max": 1520.0,
+      "ape_median_pct": 0.13157894736842105
+    },
+    {
+      "profile": "spike",
+      "second": 23,
+      "planned_rps": 1580.0,
+      "actual_rps_median": 1582.0,
+      "actual_rps_min": 1580.0,
+      "actual_rps_max": 1594.0,
+      "ape_median_pct": 0.12658227848101267
+    },
+    {
+      "profile": "spike",
+      "second": 24,
+      "planned_rps": 1640.0,
+      "actual_rps_median": 1640.0,
+      "actual_rps_min": 1640.0,
+      "actual_rps_max": 1640.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 25,
+      "planned_rps": 1700.0,
+      "actual_rps_median": 1700.0,
+      "actual_rps_min": 1700.0,
+      "actual_rps_max": 1700.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 26,
+      "planned_rps": 1760.0,
+      "actual_rps_median": 1760.0,
+      "actual_rps_min": 1759.0,
+      "actual_rps_max": 1760.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 27,
+      "planned_rps": 1820.0,
+      "actual_rps_median": 1820.0,
+      "actual_rps_min": 1820.0,
+      "actual_rps_max": 1821.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 28,
+      "planned_rps": 1880.0,
+      "actual_rps_median": 1880.0,
+      "actual_rps_min": 1880.0,
+      "actual_rps_max": 1880.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 29,
+      "planned_rps": 1940.0,
+      "actual_rps_median": 1940.0,
+      "actual_rps_min": 1939.0,
+      "actual_rps_max": 1940.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 30,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1998.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 31,
+      "planned_rps": 1940.0,
+      "actual_rps_median": 1941.0,
+      "actual_rps_min": 1940.0,
+      "actual_rps_max": 1942.0,
+      "ape_median_pct": 0.051546391752577324
+    },
+    {
+      "profile": "spike",
+      "second": 32,
+      "planned_rps": 1880.0,
+      "actual_rps_median": 1879.0,
+      "actual_rps_min": 1878.0,
+      "actual_rps_max": 1880.0,
+      "ape_median_pct": 0.05319148936170213
+    },
+    {
+      "profile": "spike",
+      "second": 33,
+      "planned_rps": 1820.0,
+      "actual_rps_median": 1820.0,
+      "actual_rps_min": 1818.0,
+      "actual_rps_max": 1822.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 34,
+      "planned_rps": 1760.0,
+      "actual_rps_median": 1760.0,
+      "actual_rps_min": 1760.0,
+      "actual_rps_max": 1762.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 35,
+      "planned_rps": 1700.0,
+      "actual_rps_median": 1700.0,
+      "actual_rps_min": 1699.0,
+      "actual_rps_max": 1700.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 36,
+      "planned_rps": 1640.0,
+      "actual_rps_median": 1640.0,
+      "actual_rps_min": 1638.0,
+      "actual_rps_max": 1642.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 37,
+      "planned_rps": 1580.0,
+      "actual_rps_median": 1580.0,
+      "actual_rps_min": 1580.0,
+      "actual_rps_max": 1582.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 38,
+      "planned_rps": 1520.0,
+      "actual_rps_median": 1520.0,
+      "actual_rps_min": 1520.0,
+      "actual_rps_max": 1520.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 39,
+      "planned_rps": 1460.0,
+      "actual_rps_median": 1460.0,
+      "actual_rps_min": 1460.0,
+      "actual_rps_max": 1460.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 40,
+      "planned_rps": 1400.0,
+      "actual_rps_median": 1400.0,
+      "actual_rps_min": 1400.0,
+      "actual_rps_max": 1400.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 41,
+      "planned_rps": 1340.0,
+      "actual_rps_median": 1340.0,
+      "actual_rps_min": 1340.0,
+      "actual_rps_max": 1340.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 42,
+      "planned_rps": 1280.0,
+      "actual_rps_median": 1280.0,
+      "actual_rps_min": 1280.0,
+      "actual_rps_max": 1280.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 43,
+      "planned_rps": 1220.0,
+      "actual_rps_median": 1219.0,
+      "actual_rps_min": 1219.0,
+      "actual_rps_max": 1220.0,
+      "ape_median_pct": 0.08196721311475409
+    },
+    {
+      "profile": "spike",
+      "second": 44,
+      "planned_rps": 1160.0,
+      "actual_rps_median": 1161.0,
+      "actual_rps_min": 1160.0,
+      "actual_rps_max": 1161.0,
+      "ape_median_pct": 0.08620689655172414
+    },
+    {
+      "profile": "spike",
+      "second": 45,
+      "planned_rps": 1100.0,
+      "actual_rps_median": 1100.0,
+      "actual_rps_min": 1099.0,
+      "actual_rps_max": 1100.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 46,
+      "planned_rps": 1040.0,
+      "actual_rps_median": 1040.0,
+      "actual_rps_min": 1038.0,
+      "actual_rps_max": 1041.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 47,
+      "planned_rps": 980.0,
+      "actual_rps_median": 980.0,
+      "actual_rps_min": 980.0,
+      "actual_rps_max": 982.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 48,
+      "planned_rps": 920.0,
+      "actual_rps_median": 920.0,
+      "actual_rps_min": 920.0,
+      "actual_rps_max": 920.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 49,
+      "planned_rps": 860.0,
+      "actual_rps_median": 860.0,
+      "actual_rps_min": 859.0,
+      "actual_rps_max": 860.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 50,
+      "planned_rps": 800.0,
+      "actual_rps_median": 800.0,
+      "actual_rps_min": 793.0,
+      "actual_rps_max": 800.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 51,
+      "planned_rps": 740.0,
+      "actual_rps_median": 740.0,
+      "actual_rps_min": 740.0,
+      "actual_rps_max": 747.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 52,
+      "planned_rps": 680.0,
+      "actual_rps_median": 680.0,
+      "actual_rps_min": 679.0,
+      "actual_rps_max": 680.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 53,
+      "planned_rps": 620.0,
+      "actual_rps_median": 620.0,
+      "actual_rps_min": 620.0,
+      "actual_rps_max": 621.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 54,
+      "planned_rps": 560.0,
+      "actual_rps_median": 560.0,
+      "actual_rps_min": 559.0,
+      "actual_rps_max": 560.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 55,
+      "planned_rps": 500.0,
+      "actual_rps_median": 500.0,
+      "actual_rps_min": 500.0,
+      "actual_rps_max": 501.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 56,
+      "planned_rps": 440.0,
+      "actual_rps_median": 440.0,
+      "actual_rps_min": 440.0,
+      "actual_rps_max": 440.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 57,
+      "planned_rps": 380.0,
+      "actual_rps_median": 380.0,
+      "actual_rps_min": 380.0,
+      "actual_rps_max": 380.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 58,
+      "planned_rps": 320.0,
+      "actual_rps_median": 320.0,
+      "actual_rps_min": 319.0,
+      "actual_rps_max": 320.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "spike",
+      "second": 59,
+      "planned_rps": 260.0,
+      "actual_rps_median": 260.0,
+      "actual_rps_min": 260.0,
+      "actual_rps_max": 260.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 0,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 1,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 2,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 3,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 4,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 5,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 6,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 7,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 8,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 9,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 10,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1998.0,
+      "actual_rps_max": 2001.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 11,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2002.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 12,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 13,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2001.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 14,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 15,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 1999.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 16,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 17,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 18,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 19,
+      "planned_rps": 2000.0,
+      "actual_rps_median": 2000.0,
+      "actual_rps_min": 2000.0,
+      "actual_rps_max": 2000.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 20,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 199.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 21,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 22,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 23,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 199.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 24,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 201.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 25,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 26,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 27,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 28,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 29,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 30,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 31,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 32,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 33,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 34,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 35,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2501.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2501.0,
+      "ape_median_pct": 0.04
+    },
+    {
+      "profile": "burst",
+      "second": 36,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2499.0,
+      "actual_rps_min": 2497.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.04
+    },
+    {
+      "profile": "burst",
+      "second": 37,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2502.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 38,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2501.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 39,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 40,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 41,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 42,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 43,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 44,
+      "planned_rps": 2500.0,
+      "actual_rps_median": 2500.0,
+      "actual_rps_min": 2500.0,
+      "actual_rps_max": 2500.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 45,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 199.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 46,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 47,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 48,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 49,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 50,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 51,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 52,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 53,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 54,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 55,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 56,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 57,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 58,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    },
+    {
+      "profile": "burst",
+      "second": 59,
+      "planned_rps": 200.0,
+      "actual_rps_median": 200.0,
+      "actual_rps_min": 200.0,
+      "actual_rps_max": 200.0,
+      "ape_median_pct": 0.0
+    }
+  ]
+}
