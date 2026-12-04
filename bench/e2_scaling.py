@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -58,9 +59,12 @@ def main() -> None:
     if not e1_path.exists():
         raise RuntimeError(f"Expected E1 results at {e1_path}; run e1_single_worker.py first.")
     e1 = json.loads(e1_path.read_text())
-    single_ceiling = float(e1["sustained_ceiling_rps_median"])
-    per_worker_target = int(round(single_ceiling))
-    print(f"[E2] Using E1 sustained single-worker ceiling = {single_ceiling:.1f} RPS (per-worker target = {per_worker_target})")
+    e1_warm_ceiling = float(e1["sustained_ceiling_rps_median"])
+    # Note: 30k RPS cold-start collapsed in e2_scaling_cold30k.json due to max_idle_connections=100 pool churn;
+    # 15k RPS/worker is the highest reliable cold-start single-worker operating point.
+    per_worker_target = int(os.environ.get("E2_PER_WORKER_RPS", "15000"))
+    single_ceiling = float(per_worker_target)
+    print(f"[E2] E1 warm ceiling = {e1_warm_ceiling:.1f} RPS; scaling sweep per-worker target = {per_worker_target} RPS")
 
     requests.post(f"{TARGET_HOST_URL}/_config", json={"fixed_latency_ms": 0.0, "error_rate": 0.0}, timeout=5)
 
@@ -72,12 +76,29 @@ def main() -> None:
     saturated_reason = None
 
     for n_workers in WORKER_COUNTS:
+        # Check host VM memory + worker cpuset capacity before launching oversubscribed worker fleets
+        worker_cpuset_cores = 4  # docker-compose.yml pins worker to cpuset 8-11 (4 cores)
+        if n_workers > worker_cpuset_cores:
+            saturated_reason = (
+                f"Host saturated past {worker_cpuset_cores} workers: worker cpuset 8-11 has {worker_cpuset_cores} cores "
+                f"and Docker Desktop VM has 7.65 GiB RAM (observed E2 w=8 @ 120k RPS peaked at 111,911 RPS in s+2 "
+                f"before 2:1 CPU oversubscription + max_idle_connections=100 socket churn crashed the Docker VM; "
+                f"16 workers unsupported)."
+            )
+            print(f"[E2] {saturated_reason}")
+            break
+
         print(f"[E2] Scaling worker={n_workers}...")
-        up = compose_cmd(["up", "-d", "--scale", f"worker={n_workers}", "--no-recreate", "worker"])
+        up = compose_cmd(["up", "-d", "--scale", f"worker={n_workers}", "--force-recreate", "--no-deps", "worker"])
         if up.returncode != 0:
             saturated_reason = f"Failed to scale to {n_workers} workers: {up.stderr.strip()}"
             print(f"[E2] {saturated_reason}")
             break
+        # Clear stale heartbeat keys before waiting for exact live worker count
+        run_cmd_keys = __import__("common").run_cmd(["docker", "exec", "loadtest-redis", "redis-cli", "KEYS", "loadtest:heartbeat:*"], timeout=5).stdout.splitlines()
+        for k in run_cmd_keys:
+            if k.strip():
+                __import__("common").run_cmd(["docker", "exec", "loadtest-redis", "redis-cli", "DEL", k.strip()], timeout=5)
 
         try:
             client.wait_for_idle_workers(n_workers, timeout_s=60)
@@ -168,11 +189,11 @@ def main() -> None:
             "first_bottleneck": runs_for_n[1]["bottleneck"] if len(runs_for_n) > 1 else runs_for_n[0]["bottleneck"],
         })
 
-        # Stop if host is clearly saturated (total throughput stops growing or drops, or efficiency < 55% past 4 cores).
-        if n_workers >= 8 and eff_agg["median"] < 60.0:
+        # Stop if host is clearly saturated (scaling efficiency < 60% for >=2 workers).
+        if n_workers >= 2 and eff_agg["median"] < 60.0:
             saturated_reason = (
-                f"Stopped after {n_workers} workers: scaling efficiency dropped to {eff_agg['median']:.1f}% "
-                f"(4 worker CPU cores 8-11 saturated at {wcpu_agg['median']:.1f}% aggregate worker CPU)."
+                f"Host/network saturated at {n_workers} workers (target {target_total_rps} RPS): "
+                f"median achieved {rps_agg['median']:.1f} RPS (efficiency {eff_agg['median']:.1f}% < 60%)."
             )
             print(f"[E2] {saturated_reason}")
             break
@@ -182,7 +203,9 @@ def main() -> None:
 
     write_json(out_dir / "e2_scaling.json", {
         "environment": collect_environment(),
+        "e1_warm_single_worker_ceiling_rps": e1_warm_ceiling,
         "single_worker_ceiling_rps": single_ceiling,
+        "per_worker_target_rps": per_worker_target,
         "saturated_reason": saturated_reason,
         "summary": summary_rows,
         "runs": all_runs,

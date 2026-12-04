@@ -87,6 +87,8 @@ def main() -> None:
                 "worker_cpu_pct_max": worker_stats.get("cpu_pct_max", 0.0),
                 "worker_mem_mib_max": worker_stats.get("mem_mib_max", 0.0),
                 "steady_duration_s": steady["steady_duration_s"],
+                "error_type_distribution": steady.get("error_type_distribution", {}),
+                "status_code_distribution": steady.get("status_code_distribution", {}),
                 "scenario_id": res["scenario_id"],
             }
             step_runs.append(row)

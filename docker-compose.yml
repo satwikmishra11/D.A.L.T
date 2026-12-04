@@ -132,7 +132,7 @@ services:
       FIXED_LATENCY_MS: "${TARGET_LATENCY_MS:-0}"
       ERROR_RATE: "${TARGET_ERROR_RATE:-0}"
     cpuset: "${TARGET_CPUSET:-0-2}"
-    mem_limit: 512m
+    mem_limit: 2048m
     networks:
       - loadtest-network
 

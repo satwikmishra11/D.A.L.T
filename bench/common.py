@@ -233,6 +233,8 @@ def analyze_steady_state(
         "per_second": [per_sec_buckets[k] for k in sorted(per_sec_buckets)],
         "raw_total_requests": raw_total,
         "worker_count_reporting": len({m.get("workerId") for _, m in steady if m.get("workerId")}),
+        "status_code_distribution": (export_json.get("stats") or {}).get("statusCodeDistribution", {}),
+        "error_type_distribution": (export_json.get("stats") or {}).get("errorTypeDistribution", {}),
     }
 
 
@@ -280,7 +282,7 @@ class DockerStatsSampler:
             t = time.time()
             names = self.container_names
             if not names:
-                p = run_cmd(["docker", "compose", "ps", "--format", "{{.Name}}"], timeout=10)
+                p = run_cmd(["docker", "ps", "--filter", "network=dalt_loadtest-network", "--format", "{{.Names}}"], timeout=10)
                 names = [line.strip() for line in p.stdout.splitlines() if line.strip()]
             if names:
                 cmd = [
@@ -358,7 +360,7 @@ class DaltClient:
         r.raise_for_status()
         return r.json()
 
-    def wait_for_idle_workers(self, expected_count: int, timeout_s: int = 45) -> List[Dict[str, Any]]:
+    def wait_for_idle_workers(self, expected_count: int, timeout_s: int = 120) -> List[Dict[str, Any]]:
         deadline = time.time() + timeout_s
         while time.time() < deadline:
             try:
@@ -459,7 +461,9 @@ class DaltClient:
         t_start = time.time()
         execution_id = self.start_scenario(sid)
 
-        deadline = t_start + duration_seconds + 15.0
+        # Wait until controller marks COMPLETED/CANCELLED AND all workers finish draining to IDLE.
+        deadline = t_start + duration_seconds + 90.0
+        scenario_done = False
         while time.time() < deadline:
             elapsed = time.time() - t_start
             if on_tick:
@@ -468,15 +472,27 @@ class DaltClient:
                 except Exception:
                     pass
             try:
-                cur = self.get_scenario(sid)
-                if cur.get("status") in ("COMPLETED", "CANCELLED", "FAILED"):
-                    break
+                if not scenario_done:
+                    cur = self.get_scenario(sid)
+                    if cur.get("status") in ("COMPLETED", "CANCELLED", "FAILED"):
+                        scenario_done = True
+                if scenario_done:
+                    workers = self.get_workers()
+                    now_epoch = time.time()
+                    idle = [
+                        w for w in workers
+                        if w.get("status") == "IDLE"
+                        and w.get("lastHeartbeat")
+                        and (now_epoch - iso_to_epoch(w["lastHeartbeat"])) < 20.0
+                    ]
+                    if len(idle) >= num_workers:
+                        break
             except Exception:
                 pass
             time.sleep(tick_interval_s)
 
         # Allow trailing ResultProcessorService 500ms poll cycle to drain Redis->Mongo.
-        time.sleep(2.0)
+        time.sleep(2.5)
 
         docker_summary = sampler.stop() if sampler else {}
         export_data = self.export_json(sid)

@@ -52,11 +52,14 @@ def run_oha_rate(target_rps: int, connections: int, duration_s: int) -> dict:
 def main() -> None:
     out_dir = get_results_dir()
 
-    # Configure target via env var recreate to verify env-var config path cleanly.
+    # Configure target via TARGET_LATENCY_MS env var recreate on bench-target.
+    import os, subprocess as _sp
     compose_cmd(["up", "-d", "--scale", "worker=1", "--no-recreate", "worker"])
-    requests.post(f"{TARGET_HOST_URL}/_config", json={"fixed_latency_ms": INJECTED_LATENCY_MS, "error_rate": 0.0}, timeout=5)
-    tconf = requests.get(f"{TARGET_HOST_URL}/_config", timeout=5).json()
-    print(f"[E3] bench-target config: {tconf}")
+    _env50 = os.environ.copy() | {"TARGET_LATENCY_MS": str(int(INJECTED_LATENCY_MS)), "TARGET_ERROR_RATE": "0", "MONGO_HOST_PORT": os.environ.get("MONGO_HOST_PORT", "27018")}
+    _sp.run(["docker", "compose", "up", "-d", "--force-recreate", "--no-deps", "bench-target"], cwd=str(Path(__file__).resolve().parent.parent), env=_env50, check=True)
+    time.sleep(3)
+    tstats = requests.get(f"{TARGET_HOST_URL}/_stats", timeout=5).json()
+    print(f"[E3] bench-target stats/config: {tstats}")
 
     client = DaltClient()
     client.login()
@@ -123,8 +126,10 @@ def main() -> None:
         print(f"[E3] oha    run={run_idx}: rps={row['achieved_rps']:.1f}, p50={row['p50_ms']:.2f}ms, p95={row['p95_ms']:.2f}ms, p99={row['p99_ms']:.2f}ms, p99.9={row['p999_ms']:.2f}ms")
         time.sleep(2)
 
-    # Restore target latency to 0ms.
-    requests.post(f"{TARGET_HOST_URL}/_config", json={"fixed_latency_ms": 0.0, "error_rate": 0.0}, timeout=5)
+    # Restore target latency to 0ms via env var recreate.
+    _env0 = os.environ.copy() | {"TARGET_LATENCY_MS": "0", "TARGET_ERROR_RATE": "0", "MONGO_HOST_PORT": os.environ.get("MONGO_HOST_PORT", "27018")}
+    _sp.run(["docker", "compose", "up", "-d", "--force-recreate", "--no-deps", "bench-target"], cwd=str(Path(__file__).resolve().parent.parent), env=_env0, check=True)
+    time.sleep(2)
 
     metrics_keys = ["achieved_rps", "p50_ms", "p90_ms", "p95_ms", "p99_ms", "p999_ms", "mean_ms", "error_rate_pct"]
     comparison = []

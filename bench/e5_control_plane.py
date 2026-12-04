@@ -91,6 +91,9 @@ def main() -> None:
 
     requests.post(f"{TARGET_HOST_URL}/_config", json={"fixed_latency_ms": 0.0, "error_rate": 0.0}, timeout=5)
     compose_cmd(["up", "-d", "--scale", f"worker={n_workers}", "--no-recreate", "worker"])
+    for k in run_cmd(["docker", "exec", "loadtest-redis", "redis-cli", "KEYS", "loadtest:heartbeat:*"], timeout=5).stdout.splitlines():
+        if k.strip():
+            run_cmd(["docker", "exec", "loadtest-redis", "redis-cli", "DEL", k.strip()], timeout=5)
 
     client = DaltClient()
     client.login()

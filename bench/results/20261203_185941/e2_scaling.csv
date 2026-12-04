@@ -1,0 +1,4 @@
+workers,target_total_rps,achieved_rps_median,achieved_rps_min,achieved_rps_max,scaling_efficiency_pct_median,p95_ms_median,p99_ms_median,p999_ms_median,error_rate_pct_median,worker_cpu_sum_pct_median,target_cpu_pct_median,redis_cpu_pct_median,controller_cpu_pct_median,first_bottleneck
+1,15000,14999.700027742785,14999.66002854271,14999.98,99.99800018495189,1.492,2.399,5.543,0.0,43.47,56.72,0.7,4.21,none (near-linear)
+2,30000,29986.286307154824,29974.141830630855,29998.820067084496,99.95428769051607,1.522,2.595,27.999,0.0,83.75999999999999,90.82,0.59,2.43,none (near-linear)
+4,60000,59789.02249939438,59491.78014311148,59805.86905498565,99.64837083232396,1.506,3.547,50.623,0.0,117.64000000000001,110.85,0.36,1.7349999999999999,none (near-linear)

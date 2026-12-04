@@ -1,0 +1,269 @@
+{
+  "scenario_id": "6b118f9dcdf31e536e3784ea",
+  "note": "Observed E2 w=8 (120k target RPS on 4-core worker cpuset 8-11 / 7.65 GiB VM) before Docker VM crashed",
+  "per_second": [
+    {
+      "second": 0,
+      "requests": 86742,
+      "success": 86742,
+      "errors": 0
+    },
+    {
+      "second": 1,
+      "requests": 108254,
+      "success": 108254,
+      "errors": 0
+    },
+    {
+      "second": 2,
+      "requests": 110008,
+      "success": 110008,
+      "errors": 0
+    },
+    {
+      "second": 3,
+      "requests": 99751,
+      "success": 99751,
+      "errors": 0
+    },
+    {
+      "second": 4,
+      "requests": 97005,
+      "success": 97005,
+      "errors": 0
+    },
+    {
+      "second": 5,
+      "requests": 58859,
+      "success": 58859,
+      "errors": 0
+    },
+    {
+      "second": 6,
+      "requests": 27947,
+      "success": 27947,
+      "errors": 0
+    },
+    {
+      "second": 7,
+      "requests": 9744,
+      "success": 9744,
+      "errors": 0
+    },
+    {
+      "second": 8,
+      "requests": 1597,
+      "success": 1597,
+      "errors": 0
+    },
+    {
+      "second": 9,
+      "requests": 570,
+      "success": 570,
+      "errors": 0
+    },
+    {
+      "second": 10,
+      "requests": 210,
+      "success": 210,
+      "errors": 0
+    },
+    {
+      "second": 11,
+      "requests": 117,
+      "success": 117,
+      "errors": 0
+    },
+    {
+      "second": 12,
+      "requests": 203,
+      "success": 203,
+      "errors": 0
+    },
+    {
+      "second": 13,
+      "requests": 75,
+      "success": 75,
+      "errors": 0
+    },
+    {
+      "second": 14,
+      "requests": 68,
+      "success": 68,
+      "errors": 0
+    },
+    {
+      "second": 15,
+      "requests": 42,
+      "success": 42,
+      "errors": 0
+    },
+    {
+      "second": 16,
+      "requests": 34,
+      "success": 34,
+      "errors": 0
+    },
+    {
+      "second": 17,
+      "requests": 41,
+      "success": 41,
+      "errors": 0
+    },
+    {
+      "second": 18,
+      "requests": 81,
+      "success": 81,
+      "errors": 0
+    },
+    {
+      "second": 19,
+      "requests": 59,
+      "success": 59,
+      "errors": 0
+    },
+    {
+      "second": 20,
+      "requests": 60,
+      "success": 60,
+      "errors": 0
+    },
+    {
+      "second": 21,
+      "requests": 72,
+      "success": 72,
+      "errors": 0
+    },
+    {
+      "second": 22,
+      "requests": 122,
+      "success": 122,
+      "errors": 0
+    },
+    {
+      "second": 23,
+      "requests": 53,
+      "success": 53,
+      "errors": 0
+    },
+    {
+      "second": 24,
+      "requests": 94,
+      "success": 93,
+      "errors": 1
+    },
+    {
+      "second": 25,
+      "requests": 85,
+      "success": 84,
+      "errors": 1
+    },
+    {
+      "second": 26,
+      "requests": 161,
+      "success": 159,
+      "errors": 2
+    },
+    {
+      "second": 27,
+      "requests": 271,
+      "success": 270,
+      "errors": 1
+    },
+    {
+      "second": 28,
+      "requests": 158,
+      "success": 158,
+      "errors": 0
+    },
+    {
+      "second": 29,
+      "requests": 83,
+      "success": 83,
+      "errors": 0
+    },
+    {
+      "second": 30,
+      "requests": 28,
+      "success": 28,
+      "errors": 0
+    },
+    {
+      "second": 31,
+      "requests": 82,
+      "success": 82,
+      "errors": 0
+    },
+    {
+      "second": 32,
+      "requests": 11,
+      "success": 11,
+      "errors": 0
+    },
+    {
+      "second": 33,
+      "requests": 10,
+      "success": 10,
+      "errors": 0
+    },
+    {
+      "second": 36,
+      "requests": 1,
+      "success": 0,
+      "errors": 1
+    },
+    {
+      "second": 37,
+      "requests": 173,
+      "success": 0,
+      "errors": 173
+    },
+    {
+      "second": 38,
+      "requests": 358,
+      "success": 2,
+      "errors": 356
+    },
+    {
+      "second": 39,
+      "requests": 204,
+      "success": 5,
+      "errors": 199
+    },
+    {
+      "second": 40,
+      "requests": 28,
+      "success": 3,
+      "errors": 25
+    },
+    {
+      "second": 41,
+      "requests": 41,
+      "success": 9,
+      "errors": 32
+    },
+    {
+      "second": 43,
+      "requests": 10,
+      "success": 1,
+      "errors": 9
+    },
+    {
+      "second": 50,
+      "requests": 230,
+      "success": 1,
+      "errors": 229
+    },
+    {
+      "second": 51,
+      "requests": 225,
+      "success": 0,
+      "errors": 225
+    }
+  ],
+  "raw_total_requests": 603967,
+  "error_type_distribution": {
+    "Timeout": 1141,
+    "ConnectionError": 113
+  }
+}

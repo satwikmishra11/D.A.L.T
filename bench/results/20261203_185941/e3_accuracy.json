@@ -1,0 +1,238 @@
+{
+  "environment": {
+    "captured_at": "2026-12-03T16:06:38.716818+00:00",
+    "os": "macOS-26.3.1-arm64-arm-64bit",
+    "kernel": "Darwin Satwiks-Macbook-Pro.local 25.3.0 Darwin Kernel Version 25.3.0: Wed Jan 28 20:51:28 PST 2026; root:xnu-12377.91.3~2/RELEASE_ARM64_T6041 arm64",
+    "cpu_model": "Apple M4 Pro",
+    "logical_cores": 12,
+    "ram_bytes": 25769803776,
+    "ram_gib": 24.0,
+    "docker_version": "Docker version 28.3.2, build 578ccf6",
+    "docker_compose_version": "Docker Compose version v2.38.2-desktop.1",
+    "docker_vm": {
+      "ncpu": 12,
+      "mem_bytes": 8217751552,
+      "os": "Docker Desktop",
+      "arch": "aarch64",
+      "server_version": "28.3.2"
+    },
+    "git_commit": "a8958c1a109aca5a410add147d30c7b8ff441aec",
+    "git_dirty": true,
+    "containers": [
+      {
+        "name": "dalt-worker-5",
+        "image": "dalt-worker",
+        "cpuset": "8-11",
+        "nano_cpus": 1000000000,
+        "mem_limit_bytes": 536870912
+      },
+      {
+        "name": "loadtest-admission",
+        "image": "dalt-admission",
+        "cpuset": "7",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 268435456
+      },
+      {
+        "name": "loadtest-bench-target",
+        "image": "dalt-bench-target",
+        "cpuset": "0-2",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 2147483648
+      },
+      {
+        "name": "loadtest-controller",
+        "image": "dalt-controller",
+        "cpuset": "4-5",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 1610612736
+      },
+      {
+        "name": "loadtest-mongodb",
+        "image": "mongo:7.0",
+        "cpuset": "6",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 1073741824
+      },
+      {
+        "name": "loadtest-redis",
+        "image": "redis:7-alpine",
+        "cpuset": "3",
+        "nano_cpus": 0,
+        "mem_limit_bytes": 536870912
+      }
+    ]
+  },
+  "injected_latency_ms": 50.0,
+  "target_rps": 2000,
+  "comparison": [
+    {
+      "metric": "achieved_rps",
+      "dalt_median": 2000.000004801621,
+      "dalt_min": 1999.9200812844826,
+      "dalt_max": 2000.0399598475083,
+      "oha_median": 1999.6198042454673,
+      "oha_min": 1999.5734835896737,
+      "oha_max": 1999.6383685895596,
+      "deviation_pct": 0.019013642260711262
+    },
+    {
+      "metric": "p50_ms",
+      "dalt_median": 51.167,
+      "dalt_min": 51.039,
+      "dalt_max": 51.167,
+      "oha_median": 51.138957999999995,
+      "oha_min": 51.124458,
+      "oha_max": 51.163459,
+      "deviation_pct": 0.05483490688254997
+    },
+    {
+      "metric": "p90_ms",
+      "dalt_median": 52.127,
+      "dalt_min": 52.063,
+      "dalt_max": 52.159,
+      "oha_median": 52.046457999999994,
+      "oha_min": 52.032333,
+      "oha_max": 52.053125,
+      "deviation_pct": 0.15475020413494484
+    },
+    {
+      "metric": "p95_ms",
+      "dalt_median": 52.287,
+      "dalt_min": 52.223,
+      "dalt_max": 52.415,
+      "oha_median": 52.193083,
+      "oha_min": 52.162875,
+      "oha_max": 52.203375,
+      "deviation_pct": 0.17994146848922027
+    },
+    {
+      "metric": "p99_ms",
+      "dalt_median": 53.599,
+      "dalt_min": 53.215,
+      "dalt_max": 54.047,
+      "oha_median": 52.716833,
+      "oha_min": 52.44525,
+      "oha_max": 52.753166,
+      "deviation_pct": 1.673406670692823
+    },
+    {
+      "metric": "p999_ms",
+      "dalt_median": 56.159,
+      "dalt_min": 55.263,
+      "dalt_max": 56.991,
+      "oha_median": 56.176458,
+      "oha_min": 54.388208,
+      "oha_max": 57.191166,
+      "deviation_pct": -0.031077075026691346
+    },
+    {
+      "metric": "mean_ms",
+      "dalt_median": 51.29530917082918,
+      "dalt_min": 51.19796171828176,
+      "dalt_max": 51.31919809794009,
+      "oha_median": 51.119266983075526,
+      "oha_min": 51.06724231696566,
+      "oha_max": 51.140872694488245,
+      "deviation_pct": 0.344375414874269
+    },
+    {
+      "metric": "error_rate_pct",
+      "dalt_median": 0.0,
+      "dalt_min": 0.0,
+      "dalt_max": 0.0,
+      "oha_median": 0.0,
+      "oha_min": 0.0,
+      "oha_max": 0.0,
+      "deviation_pct": 0.0
+    }
+  ],
+  "dalt_runs": [
+    {
+      "tool": "dalt",
+      "run": 1,
+      "target_rps": 2000,
+      "achieved_rps": 1999.9200812844826,
+      "error_rate_pct": 0.0,
+      "p50_ms": 51.167,
+      "p90_ms": 52.159,
+      "p95_ms": 52.287,
+      "p99_ms": 53.215,
+      "p999_ms": 55.263,
+      "mean_ms": 51.29530917082918,
+      "max_ms": 59.167
+    },
+    {
+      "tool": "dalt",
+      "run": 2,
+      "target_rps": 2000,
+      "achieved_rps": 2000.0399598475083,
+      "error_rate_pct": 0.0,
+      "p50_ms": 51.039,
+      "p90_ms": 52.063,
+      "p95_ms": 52.223,
+      "p99_ms": 53.599,
+      "p999_ms": 56.159,
+      "mean_ms": 51.19796171828176,
+      "max_ms": 60.191
+    },
+    {
+      "tool": "dalt",
+      "run": 3,
+      "target_rps": 2000,
+      "achieved_rps": 2000.000004801621,
+      "error_rate_pct": 0.0,
+      "p50_ms": 51.167,
+      "p90_ms": 52.127,
+      "p95_ms": 52.415,
+      "p99_ms": 54.047,
+      "p999_ms": 56.991,
+      "mean_ms": 51.31919809794009,
+      "max_ms": 63.167
+    }
+  ],
+  "oha_runs": [
+    {
+      "tool": "oha",
+      "run": 1,
+      "target_rps": 2000,
+      "achieved_rps": 1999.5734835896737,
+      "error_rate_pct": 0.0,
+      "p50_ms": 51.138957999999995,
+      "p90_ms": 52.053125,
+      "p95_ms": 52.193083,
+      "p99_ms": 52.753166,
+      "p999_ms": 56.176458,
+      "mean_ms": 51.119266983075526,
+      "max_ms": 70.950292
+    },
+    {
+      "tool": "oha",
+      "run": 2,
+      "target_rps": 2000,
+      "achieved_rps": 1999.6383685895596,
+      "error_rate_pct": 0.0,
+      "p50_ms": 51.163459,
+      "p90_ms": 52.046457999999994,
+      "p95_ms": 52.203375,
+      "p99_ms": 52.716833,
+      "p999_ms": 57.191166,
+      "mean_ms": 51.140872694488245,
+      "max_ms": 64.197792
+    },
+    {
+      "tool": "oha",
+      "run": 3,
+      "target_rps": 2000,
+      "achieved_rps": 1999.6198042454673,
+      "error_rate_pct": 0.0,
+      "p50_ms": 51.124458,
+      "p90_ms": 52.032333,
+      "p95_ms": 52.162875,
+      "p99_ms": 52.44525,
+      "p999_ms": 54.388208,
+      "mean_ms": 51.06724231696566,
+      "max_ms": 68.967291
+    }
+  ]
+}
